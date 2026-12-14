@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Food Shopping Challenge</title>
+<style>
+:root{--ink:#183047;--muted:#607487;--blue:#245b91;--blue2:#eaf3fb;--green:#21845b;--green2:#e8f6ef;--orange:#f0a33b;--paper:#f4f7fa;--line:#dce5ed;--white:#fff;--red:#bd4a4a;--shadow:0 12px 32px rgba(25,55,80,.09)}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#edf4fa,#f8fafc 55%,#eef6f1);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);min-height:100vh;padding:24px}
+.app{max-width:1120px;margin:0 auto}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:15px;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:25px;box-shadow:var(--shadow)}h1{font-size:clamp(23px,3vw,34px);margin:0;letter-spacing:-.7px}.sub{color:var(--muted);font-size:14px;margin-top:3px}.score{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 15px;font-weight:750;white-space:nowrap;box-shadow:var(--shadow)}
+.panel{background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}.hero{padding:22px 24px 18px}.rounds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:20px}.round{border:1px solid var(--line);border-radius:13px;padding:10px 12px;background:#f8fafc;color:var(--muted);font-size:13px}.round strong{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}.round.active{background:var(--blue2);border-color:#9bbbd8;color:var(--blue)}.round.done{background:var(--green2);border-color:#9ed1b6;color:var(--green)}
+.round-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px}.round-head h2{margin:0 0 6px;font-size:23px}.round-head p{margin:0;color:var(--muted);line-height:1.45}.tag{border-radius:999px;background:#fff3df;color:#8a5a13;font-weight:750;padding:7px 11px;font-size:12px;white-space:nowrap}.progress{height:8px;background:#e8eef3;border-radius:99px;overflow:hidden;margin-top:18px}.progress>div{height:100%;width:0;background:linear-gradient(90deg,#2c75ac,#36a477);transition:width .25s}
+.content{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;padding:0 24px 24px}.section-title{display:flex;align-items:center;justify-content:space-between;margin:2px 0 12px}.section-title h3{margin:0;font-size:16px}.hint{font-size:12px;color:var(--muted)}.tasks{display:grid;gap:10px}.task{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff;transition:.2s}.task.current{border-color:#7eadd1;background:#f4f9fd}.task.complete{border-color:#9ed1b6;background:#f1faf5}.task-icon{width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:#eef3f8;display:grid;place-items:center;font-size:18px}.task.complete .task-icon{background:#d9f1e4;color:var(--green)}.task-text{flex:1;line-height:1.4;font-size:14px}.task-text small{display:block;color:var(--muted);margin-top:4px;font-size:12px}.task-status{font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap}.task.complete .task-status{color:var(--green)}
+.shop{border:1px solid var(--line);border-radius:17px;background:#f8fafc;padding:14px}.shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product{background:#fff;border:1px solid var(--line);border-radius:13px;padding:11px;min-width:0}.product-top{display:flex;align-items:center;gap:9px}.emoji{font-size:26px;width:36px;text-align:center}.product-name{font-weight:750;font-size:14px}.product-pack{font-size:12px;color:var(--muted);margin-top:2px}.stock{font-size:11px;color:var(--muted);margin:8px 0}.add{width:100%;border:0;border-radius:9px;background:var(--blue);color:#fff;padding:9px 8px;font-weight:750;cursor:pointer}.add:hover{filter:brightness(1.08)}.add:disabled{background:#c7d2dc;cursor:not-allowed}
+.basket{border:1px solid var(--line);border-radius:17px;padding:14px;background:#fff;min-height:190px}.basket-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.basket-head h3{margin:0;font-size:16px}.basket-count{background:var(--blue2);color:var(--blue);padding:4px 9px;border-radius:99px;font-size:12px;font-weight:800}.basket-empty{color:var(--muted);font-size:13px;text-align:center;padding:35px 10px}.basket-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #edf1f4;font-size:13px}.basket-row:last-child{border-bottom:0}.controls{display:flex;align-items:center;gap:8px}.qtybtn{border:1px solid var(--line);background:#f8fafc;border-radius:8px;width:27px;height:27px;font-size:17px;cursor:pointer;color:var(--ink)}.qty{font-weight:800;min-width:14px;text-align:center}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.btn{border:0;border-radius:11px;padding:12px 17px;font-weight:800;cursor:pointer;font-size:14px}.primary{background:var(--green);color:white}.secondary{background:#edf2f6;color:var(--ink)}.btn:disabled{opacity:.45;cursor:not-allowed}.feedback{margin-top:13px;border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.45;display:none}.feedback.show{display:block}.feedback.good{background:var(--green2);color:#176442}.feedback.bad{background:#fff0ed;color:#9a3930}.footer{padding:0 24px 22px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:12px}.finish{padding:30px;text-align:center}.finish .big{font-size:56px}.finish h2{margin:8px 0}.finish p{color:var(--muted);line-height:1.5}.hidden{display:none!important}
+@media(max-width:780px){.rounds{grid-template-columns:repeat(2,minmax(0,1fr))}body{padding:12px}.content{grid-template-columns:1fr;padding:0 15px 17px}.hero{padding:17px 15px}.footer{padding:0 15px 17px}.top{align-items:flex-start}.score{font-size:12px}.round-head{display:block}.tag{display:inline-block;margin-top:10px}.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.shop-grid{grid-template-columns:1fr}.round{padding:8px}.round strong{font-size:12px}.round{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><div class="logo">🛒</div><div><h1>Food Shopping Challenge</h1><div class="sub">Собери покупки по списку · 5 раундов</div></div></div>
+    <div class="score">⭐ Баллы: <span id="score">0</span></div>
+  </header>
+  <main class="panel" id="game">
+    <section class="hero">
+      <div class="rounds" id="roundNav">
+        <div class="round active" data-r="0"><strong>Раунд 1 · Easy</strong>Одна упаковка</div>
+        <div class="round" data-r="1"><strong>Раунд 2 · Medium</strong>Количество</div>
+        <div class="round" data-r="2"><strong>Раунд 3 · Challenge</strong>Вопросы и отрицания</div>
+        <div class="round" data-r="3"><strong>Раунд 4 · Advanced</strong>Смешанные quantifiers</div>
+        <div class="round" data-r="4"><strong>Раунд 5 · Expert</strong>Большой заказ</div>
+      </div>
+      <div class="round-head"><div><h2 id="roundTitle">Раунд 1: Start shopping!</h2><p id="roundDesc">Прочитай список и добавь в корзину нужные продукты. Для каждого пункта выбери правильную упаковку.</p></div><span class="tag" id="difficulty">EASY</span></div>
+      <div class="progress"><div id="progressBar"></div></div>
+    </section>
+    <section class="content" id="playArea">
+      <div>
+        <div class="section-title"><h3>📝 Твой shopping list</h3><span class="hint" id="taskCount">0 / 3 выполнено</span></div>
+        <div class="tasks" id="tasks"></div>
+      </div>
+      <div>
+        <div class="section-title"><h3>🏪 Магазин</h3><span class="hint">Нажми «В корзину»</span></div>
+        <div class="shop"><div class="shop-grid" id="products"></div></div>
+        <div style="height:13px"></div>
+        <div class="basket">
+          <div class="basket-head"><h3>🧺 Корзина</h3><span class="basket-count" id="basketCount">0 товаров</span></div>
+          <div id="basketItems" class="basket-empty">Корзина пока пустая</div>
+        </div>
+        <div class="actions"><button class="btn secondary" id="clearBtn">Очистить корзину</button><button class="btn primary" id="checkBtn">Проверить покупки</button></div>
+        <div class="feedback" id="feedback" role="status"></div>
+      </div>
+    </section>
+    <section class="finish hidden" id="finish">
+      <div class="big">🏆</div><h2>Shopping complete!</h2><p id="finishText"></p><button class="btn primary" id="restartBtn">Начать заново</button>
+    </section>
+    <div class="footer"><span>Grammar: a lot of · some · a little · a few · not much · not many · much · many · not any · none</span><span id="roundProgressText">Раунд 1 из 5</span></div>
+  </main>
+</div>
+<script>
+const catalog=[
+ {id:'eggsBox',emoji:'🥚',name:'eggs',pack:'a box / boxes',unit:'box',product:'eggs'},
+ {id:'potatoBag',emoji:'🥔',name:'potatoes',pack:'a bag / bags',unit:'bag',product:'potatoes'},
+ {id:'waterBottle',emoji:'💧',name:'water',pack:'a bottle / bottles',unit:'bottle',product:'water'},
+ {id:'potatoCan',emoji:'🥫',name:'potatoes',pack:'a can / cans',unit:'can',product:'potatoes'},
+ {id:'saltJar',emoji:'🧂',name:'salt',pack:'a jar / jars',unit:'jar',product:'salt'},
+ {id:'sugarPackage',emoji:'📦',name:'sugar',pack:'a package / packages',unit:'package',product:'sugar'},
+ {id:'waterCarton',emoji:'🧃',name:'water',pack:'a carton / cartons',unit:'carton',product:'water'}
+];
+const rounds=[
+ {title:'Раунд 1: Start shopping!',desc:'Прочитай список и добавь в корзину нужные продукты. Для каждого пункта выбери правильную упаковку.',level:'EASY',tasks:[
+  {id:'eggsBox',text:'Buy a box of eggs.',qty:1,detail:'Одна коробка яиц.'},
+  {id:'potatoBag',text:'Buy a bag of potatoes.',qty:1,detail:'Один пакет картофеля.'},
+  {id:'waterBottle',text:'Buy a bottle of water.',qty:1,detail:'Одна бутылка воды.'}
+ ]},
+ {title:'Раунд 2: How much? How many?',desc:'Теперь обращай внимание на количество. Прочитай quantifier и собери нужное число упаковок.',level:'MEDIUM',tasks:[
+  {id:'potatoCan',text:'Buy a few cans of potatoes.',qty:2,detail:'a few = небольшое количество исчисляемых предметов.'},
+  {id:'saltJar',text:'Buy a little salt: one jar.',qty:1,detail:'a little употребляется с неисчисляемым salt.'},
+  {id:'sugarPackage',text:'Buy some packages of sugar.',qty:2,detail:'some — в утвердительном предложении.'},
+  {id:'waterCarton',text:'Buy a lot of cartons of water.',qty:3,detail:'a lot of — большое количество.'}
+ ]},
+ {title:'Раунд 3: Shopping challenge!',desc:'Прочитай внимательно: здесь есть вопросы, отрицания и короткие ответы. Добавь только то количество, которое требуется.',level:'CHALLENGE',tasks:[
+  {id:'eggsBox',text:'How many boxes of eggs? A few.',qty:2,detail:'many — с исчисляемыми; a few — небольшое количество.'},
+  {id:'sugarPackage',text:'How much sugar? Not much. Buy one package.',qty:1,detail:'much / not much — с неисчисляемым sugar.'},
+  {id:'potatoBag',text:"There aren't many bags of potatoes. Buy one bag.",qty:1,detail:'not many — с исчисляемыми существительными.'},
+  {id:'waterBottle',text:"There isn't much water. Buy a little: one bottle.",qty:1,detail:'not much / a little — с неисчисляемым water.'},
+  {id:'saltJar',text:'Are there any jars of salt? None.',qty:0,detail:'none — краткий ответ: ни одного.'},
+  {id:'potatoCan',text:"There aren't any cans of potatoes. None.",qty:0,detail:'not ... any — отрицание; none — ни одного.'},
+  {id:'waterCarton',text:'How many cartons of water? A lot.',qty:3,detail:'How many — вопрос с исчисляемым существительным; a lot of — много.'}
+ ]},
+ {title:'Раунд 4: A little or a few?',desc:'Смешай разные типы quantifiers. Внимательно различай исчисляемые упаковки и неисчисляемые продукты.',level:'ADVANCED',tasks:[
+  {id:'eggsBox',text:'How many boxes of eggs do we need? A few: buy three.',qty:3,detail:'a few / how many — с исчисляемыми boxes.'},
+  {id:'waterBottle',text:'We need a little water. Buy two bottles.',qty:2,detail:'a little — с неисчисляемым water; количество упаковок указано отдельно.'},
+  {id:'sugarPackage',text:'We do not need many packages of sugar. Buy one.',qty:1,detail:'not many — с исчисляемыми packages.'},
+  {id:'saltJar',text:'How much salt is there? Not much. Buy one jar.',qty:1,detail:'how much / not much — с неисчисляемым salt.'},
+  {id:'potatoCan',text:'There are not any cans of potatoes. Buy none.',qty:0,detail:'not ... any / none — ничего не покупаем.'}
+ ]},
+ {title:'Раунд 5: The big shopping order!',desc:'Финальный уровень! Прочитай весь заказ, сравни количества и собери точную корзину. Здесь встречаются все основные quantifiers.',level:'EXPERT',tasks:[
+  {id:'waterCarton',text:'We need a lot of cartons of water. Buy four.',qty:4,detail:'a lot of — большое количество.'},
+  {id:'potatoBag',text:'How many bags of potatoes? A few — buy three.',qty:3,detail:'how many / a few — исчисляемые bags.'},
+  {id:'eggsBox',text:'We do not need many boxes of eggs. Buy one box.',qty:1,detail:'not many — небольшое количество / не много.'},
+  {id:'sugarPackage',text:'How much sugar do we need? Some. Buy two packages.',qty:2,detail:'some — некоторое количество.'},
+  {id:'saltJar',text:'There is not much salt. Buy a little: one jar.',qty:1,detail:'not much / a little — неисчисляемое salt.'},
+  {id:'waterBottle',text:'Are there any bottles of water? No, none. Do not buy any.',qty:0,detail:'none / not ... any — ноль упаковок.'},
+  {id:'potatoCan',text:'We need some cans of potatoes. Buy two.',qty:2,detail:'some — утвердительное предложение.'}
+ ]}
+];
+let roundIndex=0, basket={}, score=0, checked=false;
+const $=id=>document.getElementById(id);
+function current(){return rounds[roundIndex]}
+function render(){
+ const r=current(); $('roundTitle').textContent=r.title;$('roundDesc').textContent=r.desc;$('difficulty').textContent=r.level;$('roundProgressText').textContent=`Раунд ${roundIndex+1} из ${rounds.length}`;
+ document.querySelectorAll('.round').forEach((el,i)=>{el.className='round'+(i===roundIndex?' active':i<roundIndex?' done':'')});
+ $('tasks').innerHTML=r.tasks.map((t,i)=>{const done=checked&&((basket[t.id]||0)===t.qty);return `<div class="task ${done?'complete':''}"><div class="task-icon">${done?'✓':'🛒'}</div><div class="task-text"><strong>${t.text}</strong><small>${t.detail}</small></div><div class="task-status">${done?'ГОТОВО':`№ ${i+1}`}</div></div>`}).join('');
+ $('taskCount').textContent=`${r.tasks.filter(t=>checked&&(basket[t.id]||0)===t.qty).length} / ${r.tasks.length} выполнено`;
+ $('progressBar').style.width=`${(roundIndex/rounds.length)*100+(checked?100/rounds.length:0)}%`;
+ $('products').innerHTML=catalog.map(p=>`<div class="product"><div class="product-top"><div class="emoji">${p.emoji}</div><div><div class="product-name">${p.name}</div><div class="product-pack">${p.pack}</div></div></div><div class="stock">${p.unit} of ${p.product}</div><button class="add" data-add="${p.id}">+ В корзину</button></div>`).join('');
+ renderBasket();$('feedback').className='feedback';$('feedback').textContent='';$('checkBtn').disabled=false;$('clearBtn').disabled=false;
+}
+function renderBasket(){
+ const entries=catalog.filter(p=>(basket[p.id]||0)>0);const total=entries.reduce((s,p)=>s+basket[p.id],0);$('basketCount').textContent=`${total} ${total===1?'упаковка':'упаковки'}`;
+ if(!entries.length){$('basketItems').className='basket-empty';$('basketItems').textContent='Корзина пока пустая';return}
+ $('basketItems').className='';$('basketItems').innerHTML=entries.map(p=>`<div class="basket-row"><span>${p.emoji} ${p.name} · ${p.unit}${basket[p.id]>1?'s':''}</span><div class="controls"><button class="qtybtn" data-minus="${p.id}" aria-label="Уменьшить">−</button><span class="qty">${basket[p.id]}</span><button class="qtybtn" data-plus="${p.id}" aria-label="Увеличить">+</button></div></div>`).join('');
+}
+function add(id,n=1){basket[id]=(basket[id]||0)+n;checked=false;renderBasket();$('feedback').className='feedback';$('tasks').querySelectorAll('.task').forEach(x=>x.classList.remove('complete'));$('taskCount').textContent=`0 / ${current().tasks.length} выполнено`}
+function change(id,delta){basket[id]=Math.max(0,(basket[id]||0)+delta);if(!basket[id])delete basket[id];checked=false;renderBasket();$('feedback').className='feedback'}
+function check(){const tasks=current().tasks;const expected={};tasks.forEach(t=>expected[t.id]=(expected[t.id]||0)+t.qty);const ids=new Set([...Object.keys(expected),...Object.keys(basket)]);const ok=[...ids].every(id=>(expected[id]||0)===(basket[id]||0));checked=true;
+ if(ok){score+=(roundIndex+1)*10;$('score').textContent=score;render();$('feedback').className='feedback show good';$('feedback').innerHTML=roundIndex<rounds.length-1?`Отлично! Все покупки верные. Ты выполнил(а) список без ошибок. <strong>+${(roundIndex+1)*10} баллов.</strong><br><button class="btn primary" style="margin-top:10px" id="nextBtn">Перейти к следующему раунду →</button>`:`Превосходно! Ты прошёл(ла) все пять раундов и правильно собрал(а) покупки. <strong>+50 баллов.</strong>`;
+ if(roundIndex<rounds.length-1)$('nextBtn').addEventListener('click',()=>{roundIndex++;basket={};checked=false;render()});else{ $('playArea').classList.add('hidden');$('finish').classList.remove('hidden');$('finishText').textContent=`Твой результат: ${score} баллов. Ты потренировал(а) a box, a bag, a can, a jar, a package, a bottle, a carton и quantifiers из урока.`; $('progressBar').style.width='100%'}
+ }else{$('feedback').className='feedback show bad';$('feedback').innerHTML='Пока не совсем верно. Сравни корзину со списком: проверь вид упаковки, количество и пункты с <strong>none</strong> — для них ничего добавлять не нужно.';renderTasksOnly()}}
+function renderTasksOnly(){const r=current();$('tasks').innerHTML=r.tasks.map((t,i)=>{const actual=basket[t.id]||0;const done=actual===t.qty;return `<div class="task ${done?'complete':''}"><div class="task-icon">${done?'✓':'🛒'}</div><div class="task-text"><strong>${t.text}</strong><small>${t.detail}</small></div><div class="task-status">${done?'ГОТОВО':`№ ${i+1}`}</div></div>`}).join('');$('taskCount').textContent=`${r.tasks.filter(t=>(basket[t.id]||0)===t.qty).length} / ${r.tasks.length} выполнено`}
+$('products').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)add(b.dataset.add)});
+$('basketItems').addEventListener('click',e=>{const m=e.target.closest('[data-minus]'),p=e.target.closest('[data-plus]');if(m)change(m.dataset.minus,-1);if(p)change(p.dataset.plus,1)});
+$('clearBtn').addEventListener('click',()=>{basket={};checked=false;renderBasket();$('feedback').className='feedback';renderTasksOnly()});$('checkBtn').addEventListener('click',check);
+$('restartBtn').addEventListener('click',()=>{roundIndex=0;basket={};score=0;checked=false;$('score').textContent='0';$('finish').classList.add('hidden');$('playArea').classList.remove('hidden');render()});
+render();
+</script>
+</body>
+</html>
