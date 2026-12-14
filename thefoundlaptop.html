@@ -1,0 +1,480 @@
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE MISSING LAPTOP — Laptop Investigation</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Trebuchet MS','Segoe UI',Arial,sans-serif;
+    background:radial-gradient(circle at 50% -10%,#2b2b4a,#12121f 75%);
+    color:#f2f2f2;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px}
+  h1,h2{font-family:Georgia,serif;letter-spacing:.5px}
+  /* ---------- TOP BAR ---------- */
+  .topbar{width:100%;max-width:880px;display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+  .badge{background:#f9a825;color:#1a1a2e;font-weight:bold;padding:6px 14px;border-radius:20px;font-size:13px;white-space:nowrap}
+  #progress{flex:1;min-width:180px;height:14px;background:#2c2c4a;border-radius:8px;overflow:hidden;display:flex;gap:3px}
+  .slot{flex:1;background:#3a3a5e;border-radius:4px;transition:.5s;position:relative}
+  .slot.filled{background:#2e7d32}
+  .slot span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-weight:bold;color:#fff;font-size:10px;opacity:0;transition:.5s}
+  .slot.filled span{opacity:1}
+  /* ---------- STAGES ---------- */
+  .stage{width:100%;max-width:880px;background:#23233f;border:2px solid #44446a;border-radius:18px;
+    padding:26px;box-shadow:0 10px 40px rgba(0,0,0,.55);display:none}
+  .stage.active{display:block;animation:pop .35s}
+  @keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
+  .center{text-align:center}
+  .muted{color:#9aa0c0;font-size:14px}
+  .small{font-size:13px}
+  /* ---------- LAPTOP LOOK ---------- */
+  .laptop{margin:14px auto;max-width:520px;background:linear-gradient(#3a3a5c,#26263f);
+    border:3px solid #55557d;border-radius:14px;padding:18px;position:relative}
+  .laptop:before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);
+    width:50px;height:5px;background:#111;border-radius:3px}
+  .lockscreen{background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    border-radius:10px;padding:30px 16px;text-align:center}
+  .pwslots{display:flex;justify-content:center;gap:10px;margin:18px 0}
+  .pw{width:52px;height:64px;border:3px solid #f9a825;border-radius:10px;background:#10101c;
+    display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold;color:#f9a825}
+  /* ---------- BUTTONS ---------- */
+  .btn{cursor:pointer;border:none;border-radius:10px;padding:12px 22px;font-size:16px;font-weight:bold;
+    color:#fff;transition:.2s;font-family:inherit}
+  .btn:hover{transform:translateY(-2px);filter:brightness(1.15)}
+  .btn-yellow{background:#f9a825;color:#1a1a2e}
+  .btn-green{background:#2e7d32}
+  .btn-blue{background:#1565c0}
+  .btn-purple{background:#6a1b9a}
+  .btn-grey{background:#55557d}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  /* ---------- MENU FILES ---------- */
+  .files{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:16px}
+  .file{background:#2e2e50;border:2px solid #55557d;border-radius:12px;padding:16px;cursor:pointer;
+    text-align:center;transition:.2s;position:relative}
+  .file:hover{transform:translateY(-3px);border-color:#f9a825}
+  .file.done{border-color:#2e7d32;background:#22392a}
+  .file .icon{font-size:38px}
+  .file .tag{font-size:12px;margin-top:6px;color:#c9c9e0}
+  .file .letter{position:absolute;top:-10px;right:-10px;background:#f9a825;color:#1a1a2e;
+    font-weight:bold;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center}
+  /* ---------- TASK ELEMENTS ---------- */
+  .taskhead{background:#1a1a2e;border-left:6px solid #f9a825;padding:10px 14px;border-radius:8px;margin-bottom:16px}
+  .sentence{font-size:20px;background:#1a1a2e;border-radius:10px;padding:16px;margin:12px 0;line-height:1.5}
+  .opt{display:inline-block;margin:6px;padding:10px 20px;border-radius:10px;border:2px solid #55557d;
+    background:#2e2e50;cursor:pointer;font-size:17px;transition:.2s}
+  .opt:hover{border-color:#f9a825}
+  .opt.ok{border-color:#2e7d32;background:#1d3a24}
+  .opt.no{border-color:#c62828;background:#3a1d1d;animation:shake .3s}
+  @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .fb{min-height:26px;margin:10px 0;font-weight:bold}
+  .fb.ok{color:#66bb6a}.fb.no{color:#ef5350}
+  input.gap{width:110px;background:#10101c;color:#f9a825;border:2px solid #55557d;border-radius:8px;
+    padding:6px 10px;font-size:17px;text-align:center;font-family:inherit}
+  input.gap.ok{border-color:#2e7d32;color:#66bb6a}
+  input.gap.no{border-color:#c62828}
+  /* ---------- SORTING ---------- */
+  .pool{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0;min-height:50px}
+  .chip{background:#2e2e50;border:2px solid #55557d;border-radius:10px;padding:10px 14px;cursor:pointer;transition:.2s}
+  .chip.sel{border-color:#6a1b9a;background:#3a2a55;transform:translateY(-2px)}
+  .chip.no{animation:shake .3s;border-color:#c62828}
+  .folders{display:flex;gap:14px;flex-wrap:wrap}
+  .folder{flex:1;min-width:200px;border:3px dashed #55557d;border-radius:14px;padding:14px;text-align:center;cursor:pointer;transition:.2s}
+  .folder:hover{background:#2e2e50}
+  .folder.g0{border-color:#2e7d32}.folder.g1{border-color:#1565c0}
+  .count{font-size:26px;font-weight:bold;margin-top:6px}
+  /* ---------- ERROR FIX ---------- */
+  .word{display:inline-block;padding:6px 10px;margin:2px;border-radius:8px;cursor:pointer;border:2px solid transparent}
+  .word:hover{border-color:#55557d}
+  .word.found{background:#1d3a24;border-color:#2e7d32}
+  .word.bad{animation:shake .3s;border-color:#c62828}
+  /* ---------- LETTER REVEAL ---------- */
+  .reveal{position:fixed;inset:0;background:rgba(10,10,20,.9);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;z-index:50;animation:pop .3s}
+  .reveal .big{font-size:120px;font-weight:bold;color:#f9a825;animation:zoom .6s}
+  @keyframes zoom{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+  /* ---------- CLUE DESKTOP ---------- */
+  .wall{background:linear-gradient(135deg,#3a4a5f,#1f2b3a);border-radius:12px;padding:26px;text-align:center}
+  .deskfiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:18px}
+  .dfile{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2);border-radius:12px;
+    padding:16px;cursor:pointer;transition:.2s;text-align:center}
+  .dfile:hover{background:rgba(255,255,255,.16);border-color:#f9a825}
+  .mission{border:3px solid #9c4dcc;background:#2a1a3f;border-radius:14px;padding:16px;margin-top:18px}
+  .mission h3{color:#ce93d8;margin-bottom:8px}
+  .cluebox{background:#f9a825;color:#1a1a2e;border-radius:12px;padding:16px;margin-top:14px;
+    font-weight:bold;line-height:1.5;box-shadow:0 0 25px rgba(249,168,37,.35)}
+  .device{font-size:64px;line-height:1}
+  /* ---------- TEACHER PANEL ---------- */
+  #tbtn{position:fixed;bottom:14px;right:14px;background:#1a1a2e;border:2px solid #f9a825;color:#f9a825;
+    border-radius:50%;width:44px;height:44px;font-size:20px;cursor:pointer;z-index:60}
+  #tpanel{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;z-index:70;
+    align-items:center;justify-content:center;padding:16px}
+  #tpanel.open{display:flex}
+  .tpanel-in{background:#23233f;border:2px solid #f9a825;border-radius:14px;max-width:620px;
+    width:100%;max-height:85vh;overflow:auto;padding:22px}
+  ul{margin:8px 0 8px 20px}
+  li{margin:5px 0}
+  .green{color:#66bb6a;font-weight:bold}.blue{color:#64b5f6;font-weight:bold}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="badge">🔍 CASE No. 1 — THE MISSING LAPTOP</div>
+  <div id="progress">
+    <div class="slot"><span>FILE 1</span></div>
+    <div class="slot"><span>FILE 2</span></div>
+    <div class="slot"><span>FILE 3</span></div>
+    <div class="slot"><span>FILE 4</span></div>
+  </div>
+</div>
+
+<!-- ============ SCREEN: LOCK ============ -->
+<div class="stage active center" id="s_lock">
+  <h1>🔐 LAPTOP FOUND IN THE BAG!</h1>
+  <p class="muted">Detective, there is a laptop inside the evidence bag… but it is LOCKED.</p>
+  <div class="laptop">
+    <div class="lockscreen">
+      <div class="device">💻</div>
+      <h2 style="margin:10px 0">SECURE LAPTOP</h2>
+      <p class="muted">Password required — 4 letters</p>
+      <div class="pwslots">
+        <div class="pw" id="pw0">?</div><div class="pw" id="pw1">?</div>
+        <div class="pw" id="pw2">?</div><div class="pw" id="pw3">?</div>
+      </div>
+      <p class="small muted">Open the evidence files to find the password letters.</p>
+    </div>
+  </div>
+  <button class="btn btn-yellow" onclick="openMenu()">📂 OPEN THE EVIDENCE FILES</button>
+</div>
+
+<!-- ============ SCREEN: MENU ============ -->
+<div class="stage" id="s_menu">
+  <h2 class="center">🗂 EVIDENCE ON THE LAPTOP</h2>
+  <p class="muted center">Complete each file. Every solved file gives you ONE letter of the password.</p>
+  <div class="files" id="menuFiles"></div>
+  <p class="center muted small" id="menuStatus" style="margin-top:14px"></p>
+  <div class="center" style="margin-top:14px">
+    <button class="btn btn-yellow" id="unlockBtn" disabled onclick="go('s_unlock')">🔓 TRY TO UNLOCK THE LAPTOP</button>
+  </div>
+</div>
+
+<!-- ============ SCREEN: TASK ============ -->
+<div class="stage" id="s_task">
+  <div id="taskBody"></div>
+</div>
+
+<!-- ============ SCREEN: UNLOCK ============ -->
+<div class="stage center" id="s_unlock">
+  <h2>🔑 PASSWORD COMPLETE!</h2>
+  <div class="pwslots">
+    <div class="pw">A</div><div class="pw">N</div><div class="pw">N</div><div class="pw">A</div>
+  </div>
+  <p class="muted">Detective, <b>spell the password out loud</b>, letter by letter: "A — N — N — A".<br>
+  Then press the button.</p>
+  <button class="btn btn-green" style="margin-top:14px;font-size:18px" onclick="unlock()">🔓 UNLOCK THE LAPTOP</button>
+</div>
+
+<!-- ============ SCREEN: CLUE DESKTOP ============ -->
+<div class="stage" id="s_clue">
+  <div class="wall">
+    <h2>💻 LAPTOP UNLOCKED — WELCOME, DETECTIVE</h2>
+    <div class="device" style="margin:12px 0">💻🎧</div>
+    <p class="muted">Desktop wallpaper: a <b>silver laptop</b> and <b>black headphones</b></p>
+    <div class="deskfiles">
+      <div class="dfile" onclick="showNote()"><div class="icon">📄</div>note.txt<br><span class="small muted">click to read</span></div>
+      <div class="dfile" onclick="showPhoto()"><div class="icon">📷</div>photo.jpg<br><span class="small muted">click to open</span></div>
+      <div class="dfile" onclick="showUser()"><div class="icon">👤</div>user_info<br><span class="small muted">click to open</span></div>
+    </div>
+    <div class="cluebox" id="clueArea" style="display:none"></div>
+  </div>
+  <div class="mission">
+    <h3>🎤 SPEAKING MISSION</h3>
+    <p>Answer the questions in full sentences. Use a <b style="color:#ce93d8">possessive word</b> in every answer!</p>
+    <ul>
+      <li>What colour is Anna's laptop? → <i>Her laptop is…</i></li>
+      <li>What colour are Anna's headphones? → <i>Her headphones are…</i></li>
+      <li>Where are Anna's headphones? → <i>Her headphones are…</i></li>
+      <li>What is Anna's name? → <i>Her name is…</i></li>
+      <li>Describe Anna: who is she? → <i>She is… Her laptop is… Her headphones are…</i></li>
+    </ul>
+    <p class="muted small">Speak to your teacher — then add this clue to your investigation table!</p>
+  </div>
+
+
+<!-- ============ LETTER REVEAL OVERLAY ============ -->
+<div id="revealOverlay"></div>
+
+<!-- ============ TEACHER PANEL ============ -->
+<button id="tbtn" onclick="togglePanel()" title="Teacher only">🔍</button>
+<div id="tpanel" onclick="if(event.target===this)togglePanel()">
+  <div class="tpanel-in">
+    <h2 style="color:#f9a825">TEACHER NOTES — DO NOT SHOW THE STUDENT</h2>
+    <p class="small" style="margin-top:10px"><b>When to use:</b> Stage 6, Activity 3 (Reveal the Clues) or as a bonus in Stage 3. Time: 4–7 min.</p>
+    <p class="small" style="margin-top:8px"><b>Set-up:</b> "Detective, look! There is a laptop inside the bag. It is locked! Maybe it belongs to one of the suspects…"</p>
+    <p class="small" style="margin-top:8px"><b>Rules:</b></p>
+    <ul class="small">
+      <li>The student must answer in <b>full sentences</b>, not single words.</li>
+      <li>Do not confirm answers immediately — ask: "Are you sure?"</li>
+      <li>The password letters appear automatically: A-N-N-A. Before unlocking, the student <b>spells the password aloud</b> (recycles Stage 2).</li>
+      <li>After unlocking, the student describes the clue: "It is Anna's laptop. Her laptop is silver…" — the model answer is NOT on screen.</li>
+      <li>The note confirms: laptop = Anna, headphones = Anna (in the bag). This matches the secret answer key.</li>
+    </ul>
+    <p class="small" style="margin-top:8px"><b>Colour code:</b> <span class="green">green</span> = personal pronoun + TO BE, <span class="blue">blue</span> = possessive adjective + noun, yellow = clues, red = mistakes.</p>
+    <p class="small" style="margin-top:8px"><b>If the student struggles:</b> allow a second attempt before giving the first letter of the rule as a hint ("Is it a WHO word or a WHOSE word?").</p>
+    <div class="center" style="margin-top:12px"><button class="btn btn-grey" onclick="togglePanel()">CLOSE</button></div>
+  </div>
+</div>
+
+<script>
+/* ================== STATE ================== */
+const LETTERS = ['A','N','N','A'];
+const done = [false,false,false,false];
+let currentTask = -1;
+
+function go(id){
+  document.querySelectorAll('.stage').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function beep(good){
+  try{
+    const c = new (window.AudioContext||window.webkitAudioContext)();
+    const o = c.createOscillator(), g = c.createGain();
+    o.connect(g); g.connect(c.destination);
+    o.frequency.value = good?660:220; o.type='sine';
+    g.gain.setValueAtTime(.12,c.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.25);
+    o.start(); o.stop(c.currentTime+.25);
+  }catch(e){}
+}
+function updateProgress(){
+  document.querySelectorAll('#progress .slot').forEach((s,i)=>{
+    s.classList.toggle('filled',done[i]);
+  });
+}
+function openMenu(){
+  renderMenu(); go('s_menu');
+}
+function renderMenu(){
+  const names=['🕵 Suspicious Sentences','📝 The Case Notes','🗄 Who or Whose?','🔎 Spot the Mistake'];
+  const icons=['🟩','🟦','🗄','🟥'];
+  const hint=['Choose: she or her?','Write the missing word','Sort the sentences','Find and fix the error'];
+  document.getElementById('menuFiles').innerHTML = names.map((n,i)=>
+    `<div class="file ${done[i]?'done':''}" onclick="startTask(${i})">
+       <div class="icon">${icons[i]}</div>
+       <div><b>${n}</b></div>
+       <div class="tag">${hint[i]}</div>
+       ${done[i]?`<div class="letter">${LETTERS[i]}</div>`:''}
+     </div>`).join('');
+  const n = done.filter(Boolean).length;
+  document.getElementById('menuStatus').textContent =
+    n<4 ? `Files opened: ${n} of 4. Password letters found: ${LETTERS.slice(0,n).join(' ')}${' ?'.repeat(4-n)}` : '';
+  document.getElementById('unlockBtn').disabled = n<4;
+}
+function startTask(i){ currentTask=i; TASKS[i].start(); go('s_task'); }
+
+function finishTask(i){
+  done[i]=true; updateProgress(); beep(true);
+  const ov=document.createElement('div');
+  ov.className='reveal';
+  ov.innerHTML=`<div class="small muted">✅ FILE SOLVED — CLUE LETTER FOUND!</div>
+    <div class="big">${LETTERS[i]}</div>
+    <div class="small muted">Letter ${i+1} of 4</div>
+    <button class="btn btn-yellow" style="margin-top:18px" onclick="this.parentElement.remove();nextAfterTask()">CONTINUE</button>`;
+  document.body.appendChild(ov);
+}
+function nextAfterTask(){
+  if(done.every(x=>x)) go('s_unlock'); else openMenu();
+}
+function revealPW(i){
+  const el=document.getElementById('pw'+i); el.textContent=LETTERS[i];
+}
+function unlock(){ beep(true); go('s_clue'); }
+
+/* ================== TASK 1: MCQ ================== */
+const MCQ=[
+ {s:'Anna is a student. ___ is 15.',opts:['She','Her'],a:0,x:'WHO is she? → She is 15. "Her" goes before a noun.'},
+ {s:'This is Ben. ___ laptop is black.',opts:['He','His'],a:1,x:'WHOSE laptop? → His laptop. "He" is a subject, not an adjective.'},
+ {s:'Look at the speakers. ___ are new.',opts:['They','Their'],a:0,x:'WHO are new? → They are new. Subject + TO BE.'},
+ {s:'Lucy has a mouse. ___ mouse is white.',opts:['She','Her'],a:1,x:'WHOSE mouse? → Her mouse. Possessive + noun.'},
+ {s:'This is my laptop. ___ is silver.',opts:['It','Its'],a:0,x:'The laptop IS silver → subject: It is silver.'},
+ {s:'We are students. ___ classroom is big.',opts:['We','Our'],a:1,x:'WHOSE classroom? → Our classroom.'}
+];
+let mq=0;
+function startMCQ(){ mq=0; renderMCQ(); }
+function renderMCQ(){
+  if(mq>=MCQ.length){ finishTask(0); return; }
+  const q=MCQ[mq];
+  document.getElementById('taskBody').innerHTML=`
+    <div class="taskhead"><b>FILE 1 — Suspicious Sentences</b><br>
+    <span class="small muted">Choose the correct word. Sentence ${mq+1} of ${MCQ.length}</span></div>
+    <div class="sentence">${q.s.replace('___','<span class="blue">___</span>')}</div>
+    <div>${q.opts.map((o,i)=>`<span class="opt" onclick="pickMCQ(${i},this)">${o}</span>`).join('')}</div>
+    <div class="fb" id="mcqFb"></div>`;
+}
+function pickMCQ(i,el){
+  const fb=document.getElementById('mcqFb'), q=MCQ[mq];
+  if(i===q.a){ el.classList.add('ok'); fb.className='fb ok'; fb.textContent='✅ Correct! '+q.x; beep(true);
+    setTimeout(()=>{mq++;renderMCQ();},1100);
+  } else { el.classList.add('no'); fb.className='fb no'; fb.textContent='❌ Try again. Hint: WHO + be, or WHOSE + noun?'; beep(false); }
+}
+
+/* ================== TASK 2: GAP FILL ================== */
+const GAPS=[
+ {b:'Tom is a student. ',a:' touchpad is black.',k:'his'},
+ {b:'These are Anna and Lucy. ',a:' headphones are black.',k:'their'},
+ {b:'Look! A mouse on the desk. ',a:' is red.',k:'it'},
+ {b:'Ben is a teacher. ',a:' is at school now.',k:'he'},
+ {b:'Anna and Tom are here. ',a:' are in the classroom.',k:'they'},
+ {b:'Lucy has speakers. ',a:' speakers are white.',k:'her'}
+];
+function startGap(){
+  document.getElementById('taskBody').innerHTML=`
+    <div class="taskhead"><b>FILE 2 — The Case Notes</b><br>
+    <span class="small muted">Write the missing word: he / his, she / her, they / their, it / its.</span></div>
+    ${GAPS.map((g,i)=>`<div class="sentence">${g.b}<input class="gap" id="g${i}" autocomplete="off">${g.a}</div>`).join('')}
+    <div class="fb" id="gapFb"></div>
+    <div class="center"><button class="btn btn-blue" onclick="checkGap()">✓ CHECK MY ANSWERS</button></div>`;
+}
+function checkGap(){
+  let allOk=true;
+  GAPS.forEach((g,i)=>{
+    const el=document.getElementById('g'+i);
+    const v=(el.value||'').trim().toLowerCase();
+    if(v===g.k){ el.classList.remove('no'); el.classList.add('ok'); }
+    else { el.classList.remove('ok'); el.classList.add('no'); allOk=false; }
+  });
+  const fb=document.getElementById('gapFb');
+  if(allOk){ fb.className='fb ok'; fb.textContent='✅ All correct! Great detective work.'; beep(true);
+    setTimeout(()=>finishTask(1),900);
+  } else { fb.className='fb no'; fb.textContent='❌ Some words are wrong. Read each sentence again: WHO + be, or WHOSE + noun?'; beep(false); }
+}
+
+/* ================== TASK 3: SORTING ================== */
+const SORT=[
+ {t:'She is Lucy.',g:0},{t:'He is Ben.',g:0},{t:'They are teachers.',g:0},{t:'It is a mouse.',g:0},
+ {t:'His keyboard is black.',g:1},{t:'Her laptop is silver.',g:1},{t:'Their classroom is big.',g:1},
+ {t:'His mouse is red.',g:1},{t:'Our lamp is yellow.',g:1}
+];
+let sel=null, sortLeft=SORT.length;
+function startSort(){
+  sel=null; sortLeft=SORT.length;
+  document.getElementById('taskBody').innerHTML=`
+    <div class="taskhead"><b>FILE 3 — Who or Whose?</b><br>
+    <span class="small muted">Click a sentence, then click the right folder.</span></div>
+    <div class="pool" id="pool"></div>
+    <div class="folders">
+      <div class="folder g0" onclick="dropSort(0,this)">
+        <b style="color:#66bb6a">SUBJECT + TO BE</b><br><span class="small">Who is…? / What is…?</span>
+        <div class="count" id="c0">0</div>
+      </div>
+      <div class="folder g1" onclick="dropSort(1,this)">
+        <b style="color:#64b5f6">POSSESSIVE + NOUN</b><br><span class="small">Whose…? + thing</span>
+        <div class="count" id="c1">0</div>
+      </div>
+    </div>
+    <div class="fb" id="sortFb"></div>`;
+  renderPool();
+}
+function renderPool(){
+  document.getElementById('pool').innerHTML=SORT.filter(s=>!s.placed)
+    .map((s)=>`<span class="chip" onclick="pickChip(this,'${s.t.replace(/'/g,"\\'")}')">${s.t}</span>`).join('');
+}
+function pickChip(el,t){
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel'); sel=t;
+}
+function dropSort(g,fEl){
+  const fb=document.getElementById('sortFb');
+  if(!sel){ fb.className='fb no'; fb.textContent='❌ First click a sentence!'; return; }
+  const item=SORT.find(s=>s.t===sel);
+  if(item.g===g){
+    item.placed=true; sel=null; sortLeft--; beep(true);
+    document.getElementById('c'+g).textContent=SORT.filter(s=>s.g===g&&s.placed).length;
+    fb.className='fb ok'; fb.textContent='✅ Correct folder!';
+    renderPool();
+    if(sortLeft===0) setTimeout(()=>finishTask(2),800);
+  } else {
+    fb.className='fb no'; fb.textContent='❌ Wrong folder. Read it again: who DOES something, or whose THING is it?'; beep(false);
+  }
+}
+
+/* ================== TASK 4: FIX THE MISTAKES ================== */
+const FIX=[
+ {words:['Her','is','Anna.'],w:0,opts:['She','Her','Him'],a:0,x:'"Her" cannot be a subject. She is Anna.'},
+ {words:['He','laptop','is black.'],w:0,opts:['He','His','Him'],a:1,x:'WHOSE laptop? → His laptop.'},
+ {words:['They','is','students.'],w:1,opts:['is','are','am'],a:1,x:'They ARE students. Plural → are.'},
+ {words:['It','are','a mouse.'],w:1,opts:['are','is','be'],a:1,x:'It IS a mouse. Singular → is.'}
+];
+let fx=0, stage=0;
+function startFix(){ fx=0; renderFix(); }
+function renderFix(){
+  if(fx>=FIX.length){ finishTask(3); return; }
+  const f=FIX[fx];
+  document.getElementById('taskBody').innerHTML=`
+    <div class="taskhead"><b>FILE 4 — Spot the Mistake</b><br>
+    <span class="small muted">Step 1: click the WRONG word. Sentence ${fx+1} of ${FIX.length}</span></div>
+    <div class="sentence">${f.words.map((w,i)=>`<span class="word" onclick="clickWord(${i},this)">${w}</span>`).join(' ')}</div>
+    <div class="fb" id="fixFb"></div>
+    <div id="fixStep2"></div>`;
+}
+function clickWord(i,el){
+  const f=FIX[fx], fb=document.getElementById('fixFb');
+  if(i===f.w){
+    el.classList.add('found'); fb.className='fb ok';
+    fb.textContent='✅ You found the mistake! Now choose the correct word.';
+    document.getElementById('fixStep2').innerHTML=
+      f.opts.map((o,k)=>`<span class="opt" onclick="pickFix(${k},this)">${o}</span>`).join('');
+  } else {
+    el.classList.add('bad'); fb.className='fb no';
+    fb.textContent='❌ This word is correct. Look again!'; beep(false);
+  }
+}
+function pickFix(k,el){
+  const f=FIX[fx], fb=document.getElementById('fixFb');
+  if(k===f.a){
+    el.classList.add('ok'); fb.className='fb ok';
+    fb.textContent='✅ Perfect! '+f.x; beep(true);
+    setTimeout(()=>{fx++;renderFix();},1200);
+  } else { el.classList.add('no'); fb.className='fb no'; fb.textContent='❌ Not this one. Think: subject or possessive?'; beep(false); }
+}
+
+/* ================== CLUE CONTENT ================== */
+function showNote(){
+  const a=document.getElementById('clueArea'); a.style.display='block';
+  a.innerHTML=`📄 note.txt<br><br>"Hi Detective!<br>
+  My name is Anna. I am a student.<br>
+  My laptop is <b>silver</b> and my headphones are <b>black</b>.<br>
+  They are usually in my school bag.<br>
+  Please take care of them!<br>
+  — A."`;
+  beep(true);
+}
+function showPhoto(){
+  const a=document.getElementById('clueArea'); a.style.display='block';
+  a.innerHTML=`📷 photo.jpg — evidence photo<br><br>
+  <span style="font-size:64px">💻</span> <span style="font-size:56px;filter:grayscale(1) brightness(.4)">🎧</span><br>
+  <span class="small">A silver laptop and black headphones on a desk.</span>`;
+}
+function showUser(){
+  const a=document.getElementById('clueArea'); a.style.display='block';
+  a.innerHTML=`👤 user_info<br><br>
+  <b>Owner:</b> Anna &nbsp;|&nbsp; <b>Role:</b> Student &nbsp;|&nbsp; <b>Class:</b> 7B<br>
+  <span class="small muted">Last login: yesterday, 15:40 — Room 12</span>`;
+}
+
+/* ================== TASK LIST ================== */
+const TASKS=[
+ {start:startMCQ},
+ {start:startGap},
+ {start:startSort},
+ {start:startFix}
+];
+
+/* ================== TEACHER PANEL ================== */
+function togglePanel(){
+  document.getElementById('tpanel').classList.toggle('open');
+}
+</script>
+</body>
+</html>
